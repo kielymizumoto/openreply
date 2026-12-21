@@ -2,6 +2,7 @@ import { createDMWorker } from "@/lib/queue/dm-worker";
 import { recordWorkerHeartbeat } from "@/lib/ops/worker-health";
 import { reconcileComments } from "@/lib/polling/comment-reconciler";
 import os from "node:os";
+import { getTrackingBaseUrl } from "@/lib/tracking/message";
 
 const worker = createDMWorker();
 const startedAt = new Date().toISOString();
@@ -20,6 +21,7 @@ async function heartbeat() {
       pid: process.pid,
       hostname: os.hostname(),
       startedAt,
+      trackingBaseUrl: getTrackingBaseUrl(),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

@@ -1,3 +1,5 @@
+import trackingDomains from "@/config/tracking-domains.json";
+
 export interface MessageTrackedLink {
   slug: string;
   destinationUrl: string;
@@ -51,15 +53,21 @@ export function renderMessageWithoutLink({
     .trim();
 }
 
-export function buildTrackedUrl(slug: string, baseUrl?: string) {
-  const resolvedBaseUrl =
+export function getTrackingBaseUrl(baseUrl?: string): string {
+  const dashboardUrl = process.env.NEXTAUTH_URL?.replace(/\/$/, "");
+  const configuredDomains: Record<string, string> = trackingDomains;
+  return (
     baseUrl ??
     process.env.TRACKING_BASE_URL ??
+    (dashboardUrl ? configuredDomains[dashboardUrl] : undefined) ??
     (typeof window !== "undefined"
       ? window.location.origin
-      : process.env.NEXTAUTH_URL ?? "http://localhost:3000");
+      : process.env.NEXTAUTH_URL ?? "http://localhost:3000")
+  ).replace(/\/$/, "");
+}
 
-  return `${resolvedBaseUrl.replace(/\/$/, "")}/r/${slug}`;
+export function buildTrackedUrl(slug: string, baseUrl?: string) {
+  return `${getTrackingBaseUrl(baseUrl)}/r/${slug}`;
 }
 
 export function renderMessageWithTracking({

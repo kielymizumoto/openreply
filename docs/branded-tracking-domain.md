@@ -13,23 +13,29 @@ slugs also return a plain 404. Existing dashboard-domain redirect URLs still wor
    Keep `TRACKING_BASE_URL` unset until DNS and HTTPS have been verified.
 3. Add `go.kielymizumoto.com` to the existing OpenReply project without a redirect
    to the dashboard domain. Use the exact CNAME target reported by Vercel for this
-   domain. Do not change the dashboard domain, `NEXTAUTH_URL`, Meta callbacks or
+   domain. For this project Vercel requires a CNAME named `go` targeting
+   `293f158858304f41.vercel-dns-017.com` (TTL: 1 hour). Do not change the
+   dashboard domain, `NEXTAUTH_URL`, Meta callbacks or
    webhooks, database, encryption key, Redis, or existing campaign records.
 4. Verify HTTPS on `go`, a neutral root/login/API/unknown-slug 404, and an existing
    redirect on both domains. A real redirect test records a click; account for
    that test click when reviewing analytics. Never send an Instagram DM just to
    test link generation.
-5. Set `TRACKING_BASE_URL=https://go.kielymizumoto.com` on **both Vercel and the
-   separate always-on DM worker**, deploy this code to both services, and restart
-   the worker. Link buttons, inline links, multi-link messages and public replies
-   all use the shared `buildTrackedUrl` function. Vercel deployment alone cannot
-   update a worker hosted elsewhere.
+5. Enable the verified origin in `config/tracking-domains.json`, mapping the
+   dashboard URL to its tracking URL. This shared, non-secret configuration is
+   deployed to both the web app and the worker through their existing GitHub
+   deployment integrations. `TRACKING_BASE_URL` remains an optional override on
+   either service. Link buttons, inline links, multi-link messages and public
+   replies all use the shared `buildTrackedUrl` function. The worker heartbeat
+   exposes `trackingBaseUrl` to verify the actual worker configuration after
+   deployment without sending a test Instagram DM.
 6. Confirm a generated URL uses `go` and an existing slug; verify the redirect
    and click record. Old messages and stored link slugs/destinations are untouched.
 
 ## Rollback
 
-Unset `TRACKING_BASE_URL` on both services and redeploy/restart. Retain the branded
+Remove the dashboard mapping from `config/tracking-domains.json`, unset any
+`TRACKING_BASE_URL` overrides on both services, and redeploy/restart. Retain the branded
 host and redirect route so already-sent branded links continue to work. Avoid
 rolling back the host isolation while the domain remains attached. No database
 migration or data rewrite is needed.
@@ -37,7 +43,15 @@ migration or data rewrite is needed.
 ## Configuration
 
 `TRACKING_BASE_URL` affects tracking URLs only. Explicit `baseUrl` arguments still
-win, and an unset variable preserves the previous origin behavior. The reserved
+win, followed by the environment override, the dashboard-to-tracking mapping,
+and the previous origin behavior for unmapped deployments. The reserved
 branded hostname is isolated even before the variable is set, allowing safe staged
 rollout. Proxy routing applies to every path, including assets and APIs, but only
 changes behavior on the tracking hostname.
+
+## Activation validation
+
+DNS must resolve from the authoritative Wix nameservers and public resolvers,
+and HTTPS must validate without certificate bypasses. The deployment adds no
+migrations or campaign updates. The optional heartbeat `trackingBaseUrl` is an
+additive operational field; older worker heartbeats remain readable.
