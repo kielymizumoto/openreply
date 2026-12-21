@@ -54,6 +54,7 @@ export function renderMessageWithoutLink({
 export function buildTrackedUrl(slug: string, baseUrl?: string) {
   const resolvedBaseUrl =
     baseUrl ??
+    process.env.TRACKING_BASE_URL ??
     (typeof window !== "undefined"
       ? window.location.origin
       : process.env.NEXTAUTH_URL ?? "http://localhost:3000");

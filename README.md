@@ -140,3 +140,8 @@ If OpenReply is useful to you, star it. It is the simplest way to help the proje
 MIT. See [LICENSE](LICENSE).
 
 
+
+### Branded tracking domain
+
+See [branded tracking domain rollout](docs/branded-tracking-domain.md) for the
+redirect-only hostname, web/worker configuration, verification and rollback.

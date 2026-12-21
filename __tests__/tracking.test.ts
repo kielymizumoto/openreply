@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calculateCtr,
   normalizeTopKeywords,
@@ -11,7 +11,21 @@ import {
   replaceUrlWithTrackedPlaceholder,
 } from "../lib/tracking/message";
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("tracked link messages", () => {
+  it("uses the branded origin for new URLs without changing stored slugs", () => {
+    vi.stubEnv("TRACKING_BASE_URL", "https://go.kielymizumoto.com/");
+    expect(buildTrackedUrl("existing123")).toBe("https://go.kielymizumoto.com/r/existing123");
+    expect(buildTrackedUrl("existing123", "https://preview.example.com")).toBe("https://preview.example.com/r/existing123");
+    expect(renderMessageWithTracking({ message: "Get {link}", trackedLinks: [{slug: "existing123", destinationUrl: "https://example.com"}] })).toBe("Get https://go.kielymizumoto.com/r/existing123");
+  });
+
+  it("keeps the dashboard origin when branded link generation is disabled", () => {
+    vi.stubEnv("TRACKING_BASE_URL", undefined);
+    vi.stubEnv("NEXTAUTH_URL", "https://openreply.kielymizumoto.com");
+    expect(buildTrackedUrl("existing123")).toBe("https://openreply.kielymizumoto.com/r/existing123");
+  });
   it("extracts a destination URL and replaces it with the tracked placeholder", () => {
     const message =
       "Hey {username}, here is your guide: https://example.com/guide.";

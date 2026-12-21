@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { getRequestIp, hashClickIp } from "@/lib/tracking/server";
 
+import { isTrackingRequest, trackingNotFound } from "@/lib/tracking/domain";
+
 type RedirectRouteProps = {
   params: Promise<{ slug: string }>;
 };
 
-export async function GET(request: NextRequest, { params }: RedirectRouteProps) {
+async function redirectTrackedLink(request: NextRequest, { params }: RedirectRouteProps) {
   const { slug } = await params;
   const trackedLink = await prisma.trackedLink.findUnique({
     where: { slug },
@@ -24,6 +26,7 @@ export async function GET(request: NextRequest, { params }: RedirectRouteProps) 
   });
 
   if (!trackedLink) {
+    if (isTrackingRequest(request)) return trackingNotFound();
     return NextResponse.redirect(new URL("/", request.url), { status: 302 });
   }
 
@@ -40,4 +43,21 @@ export async function GET(request: NextRequest, { params }: RedirectRouteProps) 
   });
 
   return NextResponse.redirect(trackedLink.destinationUrl, { status: 302 });
+}
+
+export async function GET(request: NextRequest, props: RedirectRouteProps) {
+  try {
+    return await redirectTrackedLink(request, props);
+  } catch (error) {
+    if (!isTrackingRequest(request)) throw error;
+    console.error("[Tracked redirect] Failed to resolve or record click", error);
+    return new Response("Temporarily unavailable", {
+      status: 503,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
 }

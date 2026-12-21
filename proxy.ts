@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isTrackingRequest, trackingNotFound } from "@/lib/tracking/domain";
+
 const PROTECTED_PREFIXES = ["/dashboard", "/automations", "/logs", "/settings"];
 
 function hasSessionCookie(request: NextRequest): boolean {
@@ -13,6 +15,15 @@ function hasSessionCookie(request: NextRequest): boolean {
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  if (isTrackingRequest(request)) {
+    if (!/^\/r\/[^/]+\/?$/.test(pathname) ||
+        !["GET", "HEAD"].includes(request.method)) {
+      return trackingNotFound();
+    }
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
@@ -33,11 +44,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/automations/:path*",
-    "/logs/:path*",
-    "/settings/:path*",
-    "/login",
-  ],
+  // Include assets and APIs so the tracking host cannot expose app content.
+  matcher: ["/:path*"],
 };
