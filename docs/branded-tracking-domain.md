@@ -55,3 +55,12 @@ DNS must resolve from the authoritative Wix nameservers and public resolvers,
 and HTTPS must validate without certificate bypasses. The deployment adds no
 migrations or campaign updates. The optional heartbeat `trackingBaseUrl` is an
 additive operational field; older worker heartbeats remain readable.
+
+## Temporary safety rollback
+
+Following a failed real Instagram in-app-browser test, the production mapping now
+points back to `https://openreply.kielymizumoto.com` for newly generated links.
+The branded hostname remains attached and redirect-only so previously generated
+`go` URLs can still resolve. Do not re-enable the branded origin until an actual
+failed DM URL has been tested through its full redirect chain and verified from
+Instagram. Root/unknown-slug checks alone do not verify a real campaign URL.
