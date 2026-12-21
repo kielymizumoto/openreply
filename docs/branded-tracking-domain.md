@@ -56,11 +56,21 @@ and HTTPS must validate without certificate bypasses. The deployment adds no
 migrations or campaign updates. The optional heartbeat `trackingBaseUrl` is an
 additive operational field; older worker heartbeats remain readable.
 
-## Temporary safety rollback
+## Previous temporary safety rollback
 
-Following a failed real Instagram in-app-browser test, the production mapping now
-points back to `https://openreply.kielymizumoto.com` for newly generated links.
+Following a failed real Instagram in-app-browser test, the production mapping was
+temporarily pointed back to `https://openreply.kielymizumoto.com` for newly generated links.
 The branded hostname remains attached and redirect-only so previously generated
 `go` URLs can still resolve. Do not re-enable the branded origin until an actual
 failed DM URL has been tested through its full redirect chain and verified from
 Instagram. Root/unknown-slug checks alone do not verify a real campaign URL.
+
+## Current activation
+
+Branded generation is re-enabled at the user's request after public DNS and the
+actual `/r/UNKXHjr5TQ` redirect were rechecked. The shared production mapping uses
+`https://go.kielymizumoto.com`; both services must report successful deployment,
+and the live worker heartbeat must confirm that tracking origin. Local recursive
+resolvers may retain an earlier negative DNS response after public DNS updates.
+Campaign data, authentication URLs, connections, webhooks, analytics and existing
+redirect routes are unchanged by activation.
