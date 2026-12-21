@@ -65,12 +65,11 @@ The branded hostname remains attached and redirect-only so previously generated
 failed DM URL has been tested through its full redirect chain and verified from
 Instagram. Root/unknown-slug checks alone do not verify a real campaign URL.
 
-## Current activation
+## Current safety status
 
-Branded generation is re-enabled at the user's request after public DNS and the
-actual `/r/UNKXHjr5TQ` redirect were rechecked. The shared production mapping uses
-`https://go.kielymizumoto.com`; both services must report successful deployment,
-and the live worker heartbeat must confirm that tracking origin. Local recursive
-resolvers may retain an earlier negative DNS response after public DNS updates.
-Campaign data, authentication URLs, connections, webhooks, analytics and existing
-redirect routes are unchanged by activation.
+New links use the original dashboard origin again after desktop Chrome also
+reported `ERR_NAME_NOT_RESOLVED`. Keep the branded hostname and existing redirect
+routes attached. Do not re-enable branded generation based only on a successful
+request through an alternate resolver or a manually selected server address.
+Reactivation requires reliable default DNS resolution and real browser checks on
+independent networks, in addition to authoritative and public DNS consistency.
