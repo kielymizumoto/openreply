@@ -65,11 +65,13 @@ The branded hostname remains attached and redirect-only so previously generated
 failed DM URL has been tested through its full redirect chain and verified from
 Instagram. Root/unknown-slug checks alone do not verify a real campaign URL.
 
-## Current safety status
+## Current production activation
 
-New links use the original dashboard origin again after desktop Chrome also
-reported `ERR_NAME_NOT_RESOLVED`. Keep the branded hostname and existing redirect
-routes attached. Do not re-enable branded generation based only on a successful
-request through an alternate resolver or a manually selected server address.
-Reactivation requires reliable default DNS resolution and real browser checks on
-independent networks, in addition to authoritative and public DNS consistency.
+The user confirmed branded links work in a normal browser. Default-resolution
+HTTP and normal Chrome were rechecked before enabling the shared `go` mapping.
+All existing slugs are retained; API responses construct current tracking URLs
+for existing and future campaigns without rewriting records. Campaign cards and
+detail pages display these API URLs. The card's Copy URL action copies the
+tracking URL; the previous reel-copy function remains as Copy Reel URL in the
+campaign menu. Worker link buttons and inline links use the same origin resolver.
+No campaign data, analytics, integrations or dashboard auth URLs are migrated.

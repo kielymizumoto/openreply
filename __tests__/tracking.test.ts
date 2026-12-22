@@ -27,12 +27,12 @@ describe("tracked link messages", () => {
     vi.stubEnv("NEXTAUTH_URL", "https://other-instance.example.com");
     expect(buildTrackedUrl("existing123")).toBe("https://other-instance.example.com/r/existing123");
   });
-  it("keeps the original production origin until browser DNS reliability is verified", () => {
+  it("uses the branded origin for existing and future production campaign links", () => {
     vi.stubEnv("TRACKING_BASE_URL", undefined);
     vi.stubEnv("NEXTAUTH_URL", "https://openreply.kielymizumoto.com/");
-    expect(getTrackingBaseUrl()).toBe("https://openreply.kielymizumoto.com");
-    expect(buildTrackedUrl("existing123")).toBe("https://openreply.kielymizumoto.com/r/existing123");
-    expect(renderMessageWithTracking({message: "Get {link}", trackedLinks: [{slug: "existing123", destinationUrl: "https://example.com"}]})).toBe("Get https://openreply.kielymizumoto.com/r/existing123");
+    expect(getTrackingBaseUrl()).toBe("https://go.kielymizumoto.com");
+    expect(buildTrackedUrl("existing123")).toBe("https://go.kielymizumoto.com/r/existing123");
+    expect(renderMessageWithTracking({message: "Get {link}", trackedLinks: [{slug: "existing123", destinationUrl: "https://example.com"}]})).toBe("Get https://go.kielymizumoto.com/r/existing123");
     vi.stubEnv("TRACKING_BASE_URL", "https://override.example.com/");
     expect(getTrackingBaseUrl()).toBe("https://override.example.com");
     expect(getTrackingBaseUrl("https://explicit.example.com/")).toBe("https://explicit.example.com");

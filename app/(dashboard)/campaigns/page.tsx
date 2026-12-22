@@ -212,18 +212,20 @@ export default function CampaignsPage() {
     }
   }
 
-  async function copyReelUrl(auto: Campaign) {
+  async function copyCampaignUrl(auto: Campaign, kind: "tracking" | "reel" = "tracking") {
     setMenuOpenId(null);
-    if (!auto.postUrl) return;
+    const url = kind === "tracking" ? auto.trackedLinks[0]?.trackedUrl : auto.postUrl;
+    if (!url) return;
+    const copiedKey = kind === "tracking" ? auto.id : `reel:${auto.id}`;
     try {
-      await navigator.clipboard.writeText(auto.postUrl);
-      setCopiedId(auto.id);
+      await navigator.clipboard.writeText(url);
+      setCopiedId(copiedKey);
       window.setTimeout(
-        () => setCopiedId((cur) => (cur === auto.id ? null : cur)),
+        () => setCopiedId((cur) => (cur === copiedKey ? null : cur)),
         1500
       );
     } catch (err) {
-      console.error("Failed to copy reel URL:", err);
+      console.error("Failed to copy campaign URL:", err);
     }
   }
 
@@ -509,10 +511,11 @@ export default function CampaignsPage() {
                 className="ml-auto flex items-center gap-2"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Copy reel URL */}
-                {auto.postUrl && (
+                {/* Copy the tracking URL shown on this campaign. */}
+                {auto.trackedLinks[0]?.trackedUrl && (
                   <button
-                    onClick={() => void copyReelUrl(auto)}
+                    onClick={() => void copyCampaignUrl(auto)}
+                    title="Copy tracking URL"
                     className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-border-hover hover:text-foreground"
                   >
                     {copiedId === auto.id ? "Copied!" : "Copy URL"}
@@ -552,6 +555,14 @@ export default function CampaignsPage() {
                         onClick={() => setMenuOpenId(null)}
                       />
                       <div className="absolute right-0 z-20 mt-1 w-36 overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
+                        {auto.postUrl && (
+                          <button
+                            onClick={() => void copyCampaignUrl(auto, "reel")}
+                            className="block w-full px-3 py-2 text-left text-sm text-foreground hover:bg-surface-hover"
+                          >
+                            Copy Reel URL
+                          </button>
+                        )}
                         <button
                           onClick={() => void duplicateAutomation(auto.id)}
                           className="block w-full px-3 py-2 text-left text-sm text-foreground hover:bg-surface-hover"

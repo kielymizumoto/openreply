@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const {
   mockPrisma,
@@ -212,6 +212,8 @@ function createMockPostbackJob(
     attemptsMade: 0,
   };
 }
+
+afterEach(() => vi.unstubAllEnvs());
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -547,7 +549,12 @@ describe("DM Worker — Full Pipeline", () => {
     );
   });
 
-  it("should deliver tracked links as web_url buttons (one or two)", async () => {
+  it.each([
+    ["http://localhost:3000", "http://localhost:3000"],
+    ["https://openreply.kielymizumoto.com", "https://go.kielymizumoto.com"],
+  ])("delivers tracked link buttons from %s", async (dashboardOrigin, trackingOrigin) => {
+    vi.stubEnv("NEXTAUTH_URL", dashboardOrigin);
+    vi.stubEnv("TRACKING_BASE_URL", undefined);
     mockPrisma.automation.findMany.mockResolvedValue([
       {
         ...mockAutomation,
@@ -579,8 +586,8 @@ describe("DM Worker — Full Pipeline", () => {
       "comment_555",
       "Hey commenter_user! Here is the offer:",
       [
-        { title: "Get offer", url: "http://localhost:3000/r/abc123" },
-        { title: "Book a call", url: "http://localhost:3000/r/def456" },
+        { title: "Get offer", url: `${trackingOrigin}/r/abc123` },
+        { title: "Book a call", url: `${trackingOrigin}/r/def456` },
       ]
     );
   });
